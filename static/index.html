@@ -1,0 +1,574 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlowProof AI — Workflow Intelligence</title>
+
+<style>
+:root {
+    --bg: #080d1a;
+    --panel: #101a2d;
+    --panel2: #142039;
+    --border: #24334d;
+    --text: #edf3ff;
+    --muted: #91a2bd;
+    --blue: #609cff;
+    --green: #42d69a;
+    --red: #ff7188;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background:
+      radial-gradient(ellipse at 80% 0%, #142c50 0%, transparent 40%),
+      var(--bg);
+    color: var(--text);
+    font-family: Inter, Arial, sans-serif;
+    min-height: 100vh;
+}
+
+.layout { display: flex; min-height: 100vh; }
+
+aside {
+    width: 250px;
+    flex-shrink: 0;
+    background: rgba(12,20,37,.96);
+    border-right: 1px solid var(--border);
+    padding: 28px 18px;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: 800;
+    color: #80b4ff;
+    margin: 5px 8px 12px;
+}
+
+.tagline {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin: 0 8px 42px;
+}
+
+.nav-label {
+    color: #657894;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin: 22px 10px 12px;
+}
+
+.nav {
+    display: block;
+    text-decoration: none;
+    color: #aab9d1;
+    padding: 13px 14px;
+    border-radius: 10px;
+    margin: 6px 0;
+    font-size: 14px;
+    transition: .2s;
+}
+
+.nav:hover, .nav.active {
+    color: white;
+    background: linear-gradient(100deg,#1c3d69,#172c4c);
+}
+
+.nav.active { border-left: 3px solid var(--blue); }
+
+.sidebar-bottom {
+    margin-top: 55px;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+main { flex: 1; min-width: 0; padding: 34px; }
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 32px;
+}
+
+h1 { font-size: 28px; letter-spacing: -.7px; margin-bottom: 8px; }
+.subtitle { color: var(--muted); font-size: 13px; }
+
+.top-actions { display: flex; align-items: center; gap: 12px; }
+
+.status {
+    color: var(--green);
+    background: #103329;
+    border: 1px solid #205b48;
+    padding: 10px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+}
+
+button {
+    border: 0;
+    cursor: pointer;
+    color: white;
+    background: linear-gradient(120deg,#397ff0,#655de9);
+    border-radius: 9px;
+    padding: 11px 17px;
+    font-weight: 600;
+}
+
+button:hover { filter: brightness(1.15); }
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 17px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: linear-gradient(145deg,#14213a,#10192b);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 23px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.12);
+}
+
+.card-label { color: var(--muted); font-size: 13px; margin-bottom: 17px; }
+.number { font-size: 32px; font-weight: 750; }
+.blue { color: #78aaff; }
+.green { color: var(--green); }
+.red { color: var(--red); }
+
+.section { margin-top: 25px; }
+.section-title { font-size: 17px; margin-bottom: 18px; }
+
+.table-card { padding: 23px; }
+
+.table-tools {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+input, select {
+    background: #0c1628;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 11px 13px;
+    color: white;
+    outline: none;
+}
+
+input { min-width: 220px; }
+input:focus, select:focus { border-color: var(--blue); }
+
+.table-wrap { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; min-width: 650px; }
+
+th, td {
+    padding: 16px 13px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+th { color: #8194b2; font-weight: 600; }
+td { color: #d5e0f2; }
+
+.badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.pass { color: var(--green); background: #10372d; }
+.fail { color: var(--red); background: #401e2b; }
+
+.message { color: var(--muted); padding: 18px 0; font-size: 13px; }
+
+.page { display: none; }
+.page.active { display: block; }
+
+.api-card { line-height: 2; color: var(--muted); }
+.api-card a { color: var(--blue); }
+
+@media(max-width:950px) {
+    .stats { grid-template-columns: repeat(2,1fr); }
+}
+
+@media(max-width:650px) {
+    .layout { flex-direction: column; }
+    aside { width: 100%; padding: 18px; }
+    .tagline { margin-bottom: 15px; }
+    .nav-label, .sidebar-bottom { display: none; }
+    main { padding: 20px 15px; }
+    .topbar { align-items: flex-start; flex-direction: column; }
+    .stats { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+    .card { padding: 16px; }
+    .number { font-size: 25px; }
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside>
+    <div class="logo">⚡ FlowProof AI</div>
+    <div class="tagline">WORKFLOW INTELLIGENCE</div>
+
+    <div class="nav-label">WORKSPACE</div>
+    <a href="#dashboard" class="nav active" data-page="dashboard">▦ Dashboard</a>
+    <a href="#history" class="nav" data-page="history">◷ Test History</a>
+
+    <div class="nav-label">DEVELOPMENT</div>
+    <a href="/docs" class="nav">⚙ API Documentation ↗</a>
+
+    <div class="sidebar-bottom">
+        <strong style="color:white">FlowProof Engine</strong><br>
+        ● Backend connection ready<br>
+        Version 0.4.0
+    </div>
+</aside>
+
+<main>
+
+<section id="dashboardPage" class="page active">
+    <div class="topbar">
+        <div>
+            <h1>Dashboard</h1>
+            <p class="subtitle">AI Workflow Reliability Overview</p>
+        </div>
+        <div class="top-actions">
+            <span class="status">● System Online</span>
+            <button onclick="showNewTest()">+ Run New Test</button>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="card">
+            <p class="card-label">Total Tests</p>
+            <div class="number blue" id="total">0</div>
+        </div>
+        <div class="card">
+            <p class="card-label">Passed Tests</p>
+            <div class="number green" id="passed">0</div>
+        </div>
+        <div class="card">
+            <p class="card-label">Failed Tests</p>
+            <div class="number red" id="failed">0</div>
+        </div>
+        <div class="card">
+            <p class="card-label">Success Rate</p>
+            <div class="number" id="rate">0%</div>
+        </div>
+    </div>
+
+    <div class="card section">
+        <h2 class="section-title">Recent Workflow Tests</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Workflow</th>
+                        <th>Expected</th>
+                        <th>Actual</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody id="recentHistory">
+                    <tr><td colspan="5">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section id="newTestPage" class="page">
+    <div class="topbar">
+        <div>
+            <h1>Run New Test</h1>
+            <p class="subtitle">Test your workflow reliability</p>
+        </div>
+    </div>
+
+    <div class="card" style="max-width:700px">
+        <h2 class="section-title">Workflow Test Configuration</h2>
+
+        <form id="newTestForm">
+            <div style="margin-bottom:18px">
+                <p class="card-label">Workflow Name</p>
+                <input id="workflowName" type="text"
+                    placeholder="e.g. Customer Name Automation"
+                    required style="width:100%">
+            </div>
+
+            <div style="margin-bottom:18px">
+                <p class="card-label">Expected Output</p>
+                <textarea id="expectedOutput"
+                    placeholder='e.g. Rahul'
+                    required
+                    style="width:100%;min-height:90px;background:#0c1628;color:white;border:1px solid #24334d;border-radius:9px;padding:12px;font:inherit"></textarea>
+            </div>
+
+            <div style="margin-bottom:22px">
+                <p class="card-label">Actual Output</p>
+                <textarea id="actualOutput"
+                    placeholder='e.g. Rahul'
+                    required
+                    style="width:100%;min-height:90px;background:#0c1628;color:white;border:1px solid #24334d;border-radius:9px;padding:12px;font:inherit"></textarea>
+            </div>
+
+            <button type="submit" id="runTestButton">
+                ⚡ Run Workflow Test
+            </button>
+
+            <p id="testResult" class="message"></p>
+        </form>
+    </div>
+</section>
+
+<section id="historyPage" class="page">
+    <div class="topbar">
+        <div>
+            <h1>Test History</h1>
+            <p class="subtitle">View and search all recorded workflow tests</p>
+        </div>
+        <button onclick="loadDashboard()">↻ Refresh</button>
+<button onclick="showNewTest()">+ Run New Test</button>
+    </div>
+
+    <div class="card table-card">
+        <h2 class="section-title">All Workflow Executions</h2>
+
+        <div class="table-tools">
+            <input id="searchInput" type="text" placeholder="Search workflow..." oninput="renderHistory()">
+            <select id="statusFilter" onchange="renderHistory()">
+                <option value="ALL">All Statuses</option>
+                <option value="PASS">Passed</option>
+                <option value="FAIL">Failed</option>
+            </select>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Workflow</th>
+                        <th>Expected</th>
+                        <th>Actual</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody id="allHistory">
+                    <tr><td colspan="6">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="message" id="historyCount"></p>
+    </div>
+</section>
+
+<section id="apiPage" class="page">
+    <h1>API Documentation</h1>
+    <p class="subtitle">Developer resources and backend endpoints</p>
+    <div class="card section api-card">
+        <h2 class="section-title">FlowProof API</h2>
+        <p>Explore and test the available API endpoints.</p>
+        <a href="/docs" target="_blank">Open Interactive API Documentation ↗</a>
+        <p>GET /health — Service health</p>
+        <p>GET /dashboard-stats — Dashboard statistics</p>
+        <p>GET /test-history — Test records</p>
+        <p>POST /test-workflow — Run a workflow comparison</p>
+    </div>
+</section>
+
+<p class="message" id="error"></p>
+</main>
+</div>
+
+<script>
+let allTests = [];
+
+function navigate(page) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".nav[data-page]").forEach(n => n.classList.remove("active"));
+
+    const pageElement = document.getElementById(page + "Page");
+    if (pageElement) pageElement.classList.add("active");
+
+    const nav = document.querySelector('.nav[data-page="' + page + '"]');
+    if (nav) nav.classList.add("active");
+}
+
+document.querySelectorAll(".nav[data-page]").forEach(link => {
+    link.addEventListener("click", () => navigate(link.dataset.page));
+});
+
+window.addEventListener("hashchange", () => {
+    const page = location.hash.replace("#", "") || "dashboard";
+    navigate(page);
+});
+
+function formatValue(value) {
+    return typeof value === "string" ? JSON.stringify(value) : JSON.stringify(value);
+}
+
+function addCell(row, value) {
+    const cell = document.createElement("td");
+    cell.textContent = value ?? "";
+    row.appendChild(cell);
+}
+
+function makeRow(test, includeId) {
+    const row = document.createElement("tr");
+
+    if (includeId) addCell(row, test.id);
+
+    addCell(row, test.workflow_name);
+    addCell(row, formatValue(test.expected_output));
+    addCell(row, formatValue(test.actual_output));
+
+    const statusCell = document.createElement("td");
+    const badge = document.createElement("span");
+    badge.className = "badge " + (test.test_status === "PASS" ? "pass" : "fail");
+    badge.textContent = test.test_status;
+    statusCell.appendChild(badge);
+    row.appendChild(statusCell);
+
+    addCell(row, new Date(test.created_at).toLocaleString());
+    return row;
+}
+
+function showNewTest() {
+    navigate("newTest");
+}
+
+document.getElementById("newTestForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const button = document.getElementById("runTestButton");
+    const result = document.getElementById("testResult");
+
+    button.disabled = true;
+    button.textContent = "Running Test...";
+    result.textContent = "Testing workflow...";
+
+    try {
+        const response = await fetch("/test-workflow", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                workflow_name: document.getElementById("workflowName").value,
+                expected_output: document.getElementById("expectedOutput").value,
+                actual_output: document.getElementById("actualOutput").value
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Test failed");
+        }
+
+        result.textContent = data.test_status === "PASS"
+            ? "✅ PASS — Workflow test successful!"
+            : "❌ FAIL — Expected and actual outputs do not match.";
+
+        await loadDashboard();
+
+    } catch (error) {
+        result.textContent = "Error: " + error.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "⚡ Run Workflow Test";
+    }
+});
+
+function renderHistory() {
+    const search = (document.getElementById("searchInput")?.value || "").toLowerCase();
+    const filter = document.getElementById("statusFilter")?.value || "ALL";
+
+    const filtered = allTests.filter(test => {
+        const matchesSearch = test.workflow_name.toLowerCase().includes(search);
+        const matchesStatus = filter === "ALL" || test.test_status === filter;
+        return matchesSearch && matchesStatus;
+    });
+
+    const body = document.getElementById("allHistory");
+    body.innerHTML = "";
+
+    if (!filtered.length) {
+        body.innerHTML = '<tr><td colspan="6">No matching tests found</td></tr>';
+    } else {
+        filtered.forEach(test => body.appendChild(makeRow(test, true)));
+    }
+
+    document.getElementById("historyCount").textContent =
+        "Showing " + filtered.length + " of " + allTests.length + " tests";
+}
+
+async function loadDashboard() {
+    const errorElement = document.getElementById("error");
+    errorElement.textContent = "";
+
+    try {
+        const [statsResponse, historyResponse] = await Promise.all([
+            fetch("/dashboard-stats"),
+            fetch("/test-history?limit=100")
+        ]);
+
+        if (!statsResponse.ok || !historyResponse.ok) {
+            throw new Error("Could not load data from the backend");
+        }
+
+        const stats = await statsResponse.json();
+        const historyData = await historyResponse.json();
+
+        document.getElementById("total").textContent = stats.total_tests;
+        document.getElementById("passed").textContent = stats.passed_tests;
+        document.getElementById("failed").textContent = stats.failed_tests;
+        document.getElementById("rate").textContent = stats.success_rate + "%";
+
+        allTests = historyData.history || [];
+
+        const recent = document.getElementById("recentHistory");
+        recent.innerHTML = "";
+
+        if (!allTests.length) {
+            recent.innerHTML = '<tr><td colspan="5">No tests found</td></tr>';
+        } else {
+            allTests.slice(0, 5).forEach(test => {
+                recent.appendChild(makeRow(test, false));
+            });
+        }
+
+        renderHistory();
+
+    } catch (error) {
+        errorElement.textContent = "Dashboard error: " + error.message;
+    }
+}
+
+const initialPage = location.hash.replace("#", "") || "dashboard";
+navigate(initialPage);
+loadDashboard();
+</script>
+</body>
+</html>

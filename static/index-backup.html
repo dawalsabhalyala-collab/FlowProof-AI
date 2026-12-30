@@ -1,0 +1,383 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowProof AI | Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1020;
+            color: #f1f5f9;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        aside {
+            width: 235px;
+            background: #111a2e;
+            padding: 30px 20px;
+            border-right: 1px solid #26334b;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            color: #60a5fa;
+            margin-bottom: 40px;
+        }
+
+        .nav {
+            display: block;
+            padding: 13px;
+            margin-bottom: 9px;
+            color: #aab8ce;
+            text-decoration: none;
+            border-radius: 9px;
+        }
+
+        .nav.active, .nav:hover {
+            background: #1e3a5f;
+            color: white;
+        }
+
+        main {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .muted {
+            color: #94a3b8;
+        }
+
+        .status {
+            color: #4ade80;
+            background: #123323;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: #151f33;
+            border: 1px solid #273650;
+            border-radius: 14px;
+            padding: 23px;
+        }
+
+        .card p {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .number {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .green { color: #4ade80; }
+        .red { color: #fb7185; }
+        .blue { color: #60a5fa; }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section h2 {
+            font-size: 19px;
+            margin-bottom: 17px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 550px;
+        }
+
+        th, td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #273650;
+            font-size: 14px;
+        }
+
+        th {
+            color: #94a3b8;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        .pass {
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .fail {
+            color: #fb7185;
+            font-weight: bold;
+        }
+
+        .refresh {
+            background: #2563eb;
+            border: none;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .refresh:hover {
+            background: #1d4ed8;
+        }
+
+        .message {
+            color: #94a3b8;
+            padding: 20px 0;
+        }
+
+        @media (max-width: 900px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            aside {
+                width: 100%;
+            }
+
+            main {
+                padding: 20px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside>
+        <div class="logo">⚡ FlowProof AI</div>
+
+        <a href="#" class="nav active">▦ Dashboard</a>
+        <a href="#history" class="nav">◷ Test History</a>
+        <a href="/docs" class="nav">⚙ API Documentation</a>
+    </aside>
+
+    <main>
+
+        <div class="topbar">
+            <div>
+                <h1>Dashboard</h1>
+                <p class="muted">AI Workflow Reliability Overview</p>
+            </div>
+
+            <div>
+                <span class="status">● System Online</span>
+                <button class="refresh" onclick="loadDashboard()">
+                    Refresh
+                </button>
+            </div>
+        </div>
+
+        <div class="stats">
+
+            <div class="card">
+                <p>Total Tests</p>
+                <div class="number blue" id="total">0</div>
+            </div>
+
+            <div class="card">
+                <p>Passed Tests</p>
+                <div class="number green" id="passed">0</div>
+            </div>
+
+            <div class="card">
+                <p>Failed Tests</p>
+                <div class="number red" id="failed">0</div>
+            </div>
+
+            <div class="card">
+                <p>Success Rate</p>
+                <div class="number" id="rate">0%</div>
+            </div>
+
+        </div>
+
+        <div class="section card">
+            <h2>Recent Workflow Tests</h2>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Workflow</th>
+                            <th>Expected</th>
+                            <th>Actual</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="history">
+                        <tr>
+                            <td colspan="5">Loading tests...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="message" id="error"></p>
+        </div>
+
+    </main>
+</div>
+
+<script>
+
+async function loadDashboard() {
+
+    const errorElement = document.getElementById("error");
+    errorElement.textContent = "";
+
+    try {
+
+        const statsResponse = await fetch("/dashboard-stats");
+        const stats = await statsResponse.json();
+
+        if (!statsResponse.ok) {
+            throw new Error("Could not load dashboard statistics");
+        }
+
+        document.getElementById("total").textContent =
+            stats.total_tests;
+
+        document.getElementById("passed").textContent =
+            stats.passed_tests;
+
+        document.getElementById("failed").textContent =
+            stats.failed_tests;
+
+        document.getElementById("rate").textContent =
+            stats.success_rate + "%";
+
+
+        const historyResponse = await fetch("/test-history");
+        const historyData = await historyResponse.json();
+
+        if (!historyResponse.ok) {
+            throw new Error("Could not load test history");
+        }
+
+        const historyElement = document.getElementById("history");
+
+        historyElement.innerHTML = "";
+
+        if (historyData.history.length === 0) {
+
+            historyElement.innerHTML =
+                '<tr><td colspan="5">No tests found</td></tr>';
+
+            return;
+        }
+
+        historyData.history.forEach(test => {
+
+            const row = document.createElement("tr");
+
+            const statusClass =
+                test.test_status === "PASS" ? "pass" : "fail";
+
+            const date = new Date(test.created_at)
+                .toLocaleString();
+
+            const values = [
+                test.workflow_name,
+                JSON.stringify(test.expected_output),
+                JSON.stringify(test.actual_output),
+                test.test_status,
+                date
+            ];
+
+            values.forEach((value, index) => {
+
+                const cell = document.createElement("td");
+
+                cell.textContent = value;
+
+                if (index === 3) {
+                    cell.className = statusClass;
+                }
+
+                row.appendChild(cell);
+
+            });
+
+            historyElement.appendChild(row);
+
+        });
+
+    } catch (error) {
+
+        errorElement.textContent =
+            "Dashboard error: " + error.message;
+
+    }
+
+}
+
+loadDashboard();
+
+</script>
+
+</body>
+</html>
